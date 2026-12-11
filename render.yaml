@@ -1,0 +1,18 @@
+# Render free-tier deploy for LongTail (Long Tail hackathon, Superteam Earn).
+# One-click: import repo agnigw/longtail in Render dashboard, or `render` blueprint.
+# No build step, no npm install (zero dependencies). Node 18+.
+services:
+  - type: web
+    name: longtail
+    env: node
+    plan: free
+    repo: https://github.com/agnigw/longtail
+    branch: master
+    buildCommand: "echo no build step"
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Optional: set COINGECKO_API_KEY (pro) or COINGECKO_DEMO_API_KEY in the
+      # Render dashboard after CoinGecko Analyst access arrives. Never commit keys.
