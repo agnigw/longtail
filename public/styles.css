@@ -1,0 +1,78 @@
+:root {
+  --bg: #0d1117; --surface: #161b22; --surface2: #1c2330; --border: #30363d;
+  --text: #e6edf3; --muted: #8b949e; --accent: #2f81f7; --green: #3fb950;
+  --red: #f85149; --amber: #d29922; --radius: 10px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; }
+.logo { font-size: 20px; font-weight: 800; }
+.tagline { color: var(--muted); margin-left: 10px; font-size: 13px; }
+.chip { background: var(--surface2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-size: 13px; margin-left: 6px; }
+.chip.dim { color: var(--muted); }
+main { max-width: 1080px; margin: 0 auto; padding: 20px; }
+.hero h1 { font-size: 30px; margin: 8px 0; }
+.hero p { color: var(--muted); max-width: 760px; }
+.hero p em { color: var(--text); font-style: normal; border-bottom: 2px solid var(--amber); }
+.attr { font-size: 12px; color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin: 18px 0; }
+.card h2 { margin-top: 0; font-size: 19px; }
+.card h2 .attr { float: right; }
+.note { color: var(--muted); font-size: 13px; }
+.dim { color: var(--muted); }
+.hint { color: var(--muted); font-weight: 400; font-size: 12px; }
+.discover-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.discover-controls input { flex: 1 1 220px; }
+input, select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font: inherit; }
+button { background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 14px; font: inherit; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+button.primary:disabled { opacity: .55; cursor: wait; }
+.tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.pool-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; cursor: pointer; text-align: left; }
+.pool-card:hover { border-color: var(--accent); }
+.pool-card.selected { border-color: var(--green); box-shadow: 0 0 0 1px var(--green); }
+.pool-card .name { font-weight: 700; font-size: 15px; }
+.pool-card .sub { color: var(--muted); font-size: 12px; }
+.pool-card .row { display: flex; justify-content: space-between; font-size: 13px; margin-top: 4px; }
+.up { color: var(--green); } .down { color: var(--red); }
+.badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle; }
+.badge.alive { background: #1f6feb33; color: var(--green); border: 1px solid var(--green); }
+.badge.dead { background: #f8514933; color: var(--red); border: 1px solid var(--red); }
+.badge.unknown { background: #8b949e22; color: var(--muted); border: 1px solid var(--muted); }
+.pool-header { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+.pool-header.empty { color: var(--muted); }
+.pool-header .stats { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; font-size: 13px; }
+.pool-header .stats b { display: block; font-size: 15px; }
+.pool-header .stats span { color: var(--muted); font-size: 12px; }
+.risk-panel { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; }
+.risk-panel .score { font-size: 22px; font-weight: 800; }
+.risk-panel ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
+.risk-panel ul b { color: var(--text); }
+.strategy-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 14px; }
+.strategy-form .field { display: flex; flex-direction: column; gap: 4px; }
+.strategy-form .field[hidden] { display: none; }
+.strategy-form label { font-size: 12px; color: var(--muted); }
+.strategy-form input, .strategy-form select { width: 130px; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+.metric { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
+.metric .k { font-size: 12px; color: var(--muted); }
+.metric .v { font-size: 20px; font-weight: 800; }
+.metric .v.neg { color: var(--red); } .metric .v.pos { color: var(--green); }
+.chart-wrap { margin: 14px 0; }
+.chart-wrap svg { width: 100%; height: auto; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); }
+.legend { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.sw { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin: 0 4px 0 12px; }
+.sw.strat { background: var(--accent); } .sw.hold { background: var(--amber); }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; }
+td.buy { color: var(--green); font-weight: 700; } td.sell { color: var(--red); font-weight: 700; }
+.error { color: var(--red); font-size: 14px; }
+.log-controls { display: flex; gap: 8px; margin-bottom: 10px; }
+footer { max-width: 1080px; margin: 0 auto; padding: 10px 20px 30px; color: var(--muted); font-size: 13px; }
+@media (max-width: 640px) { .hero h1 { font-size: 23px; } .strategy-form input, .strategy-form select { width: 100%; } .strategy-form .field { flex: 1 1 45%; } }

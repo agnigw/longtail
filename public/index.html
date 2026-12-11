@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LongTail — Solana DEX Strategy Backtester (no survivorship bias)</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">◉ LongTail</span>
+    <span class="tagline">Solana DEX strategy backtester — losers included.</span>
+  </div>
+  <div class="topmeta">
+    <span id="solPrice" class="chip">SOL $…</span>
+    <span id="upstreamBadge" class="chip dim">upstream: …</span>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Backtest the pools everyone else deletes.</h1>
+    <p>Most backtesters only show you tokens that survived. LongTail backtests any Solana pool —
+    alive <em>or dead</em> — on real OHLCV history, with the pool's real fee and your slippage
+    charged on every trade. If a strategy only wins on survivors, it doesn't win.</p>
+    <p class="attr">Data by CoinGecko API</p>
+  </section>
+
+  <section id="discover" class="card">
+    <h2>1 · Pick a pool <span class="attr">Data by CoinGecko API</span></h2>
+    <div class="discover-controls">
+      <input id="searchInput" type="text" placeholder="Search token or pool (e.g. HAWK, BONK, SOL)…" autocomplete="off">
+      <button id="searchBtn">Search</button>
+      <input id="poolAddrInput" type="text" placeholder="…or paste a Solana pool address" autocomplete="off">
+      <button id="poolAddrBtn">Load pool</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="trending">Trending</button>
+      <button class="tab" data-tab="new">New pools</button>
+      <button class="tab" data-tab="graveyard">☠ Graveyard</button>
+    </div>
+    <p id="discoverNote" class="note"></p>
+    <div id="poolGrid" class="grid"></div>
+  </section>
+
+  <section id="backtest" class="card">
+    <h2>2 · Backtest <span class="attr">Data by CoinGecko API</span></h2>
+    <div id="poolHeader" class="pool-header empty">Select a pool above to load its real history.</div>
+    <div id="riskPanel" class="risk-panel" hidden></div>
+
+    <form id="strategyForm" class="strategy-form">
+      <div class="field">
+        <label>Strategy</label>
+        <select id="strategy">
+          <option value="sma">SMA crossover (trend)</option>
+          <option value="rsi">RSI mean-reversion</option>
+        </select>
+      </div>
+      <div class="field sma-only">
+        <label>Fast SMA</label>
+        <input id="fast" type="number" min="2" max="200" value="10">
+      </div>
+      <div class="field sma-only">
+        <label>Slow SMA</label>
+        <input id="slow" type="number" min="3" max="400" value="30">
+      </div>
+      <div class="field rsi-only" hidden>
+        <label>RSI period</label>
+        <input id="rsiPeriod" type="number" min="2" max="50" value="14">
+      </div>
+      <div class="field rsi-only" hidden>
+        <label>RSI buy below</label>
+        <input id="rsiOversold" type="number" min="5" max="50" value="30">
+      </div>
+      <div class="field rsi-only" hidden>
+        <label>RSI sell above</label>
+        <input id="rsiOverbought" type="number" min="50" max="95" value="70">
+      </div>
+      <div class="field">
+        <label>Timeframe</label>
+        <select id="timeframe">
+          <option value="day">Daily</option>
+          <option value="hour">Hourly</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Capital (USD)</label>
+        <input id="capital" type="number" min="100" step="100" value="10000">
+      </div>
+      <div class="field">
+        <label>Position size %</label>
+        <input id="positionPct" type="number" min="1" max="100" value="100">
+      </div>
+      <div class="field">
+        <label>Fee % / trade <span id="feeHint" class="hint"></span></label>
+        <input id="feePct" type="number" min="0" max="5" step="0.01" value="0.25">
+      </div>
+      <div class="field">
+        <label>Slippage % / trade</label>
+        <input id="slippagePct" type="number" min="0" max="10" step="0.1" value="0.5">
+      </div>
+      <div class="field">
+        <label>Stop-loss % (0 = off)</label>
+        <input id="stopLossPct" type="number" min="0" max="90" step="1" value="0">
+      </div>
+      <div class="field">
+        <label>Take-profit % (0 = off)</label>
+        <input id="takeProfitPct" type="number" min="0" max="500" step="5" value="0">
+      </div>
+      <button id="runBtn" type="submit" class="primary">▶ Run backtest</button>
+    </form>
+
+    <div id="results" hidden>
+      <div id="coverageNote" class="note"></div>
+      <div id="metrics" class="metrics"></div>
+      <div class="chart-wrap">
+        <h3>Equity curve — strategy vs buy &amp; hold <span class="attr">Data by CoinGecko API</span></h3>
+        <svg id="equityChart" viewBox="0 0 800 300" role="img" aria-label="Equity curve chart"></svg>
+        <div class="legend"><span class="sw strat"></span> Strategy <span class="sw hold"></span> Buy &amp; hold</div>
+      </div>
+      <h3>Trades — fee &amp; slippage charged on every fill</h3>
+      <div class="table-wrap">
+        <table id="tradesTable">
+          <thead><tr><th>#</th><th>Time</th><th>Side</th><th>Price</th><th>Exec price</th><th>Qty</th><th>Cost / Proceeds</th><th>Fee</th><th>Slippage</th><th>P&amp;L</th><th>Reason</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note">Signals trade at the signal candle's close (no lookahead). Buys pay slippage on top of price; sells lose slippage. Fees use the pool's real fee when reported, otherwise the value in the form.</p>
+    </div>
+    <p id="runError" class="error" hidden></p>
+  </section>
+
+  <section id="decisionLog" class="card">
+    <h2>3 · Decision log</h2>
+    <p class="note">Every backtest run is logged here (stored locally in your browser) — the good, the bad, and the rugged. No cherry-picking.</p>
+    <div class="log-controls">
+      <button id="exportLogBtn">Export JSON</button>
+      <button id="clearLogBtn">Clear log</button>
+    </div>
+    <div class="table-wrap">
+      <table id="logTable">
+        <thead><tr><th>When</th><th>Pool</th><th>Strategy</th><th>Params</th><th>Return</th><th>vs HODL</th><th>Max DD</th><th>Trades</th><th>Fees + slip</th></tr></thead>
+        <tbody><tr><td colspan="9" class="dim">No runs yet — run a backtest above.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Data by CoinGecko API · Solana network data via Solana JSON-RPC · Built for the Long Tail hackathon (Trading &amp; Financial Markets track).</p>
+  <p class="dim">Prices and pool data are live market data, not investment advice. Past backtest performance does not predict future results — especially on memecoins.</p>
+</footer>
+
+<script src="/lib/backtest.js"></script>
+<script src="/lib/risk.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
