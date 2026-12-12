@@ -219,7 +219,10 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
-  console.log(`LongTail Backtester running at http://localhost:${PORT}`);
-  console.log(`Upstream: ${UPSTREAM.kind} (${UPSTREAM.base})`);
-});
+if (require.main === module) {
+  server.listen(PORT, () => {
+    console.log(`LongTail Backtester running at http://localhost:${PORT}`);
+    console.log(`Upstream: ${UPSTREAM.kind} (${UPSTREAM.base})`);
+  });
+}
+module.exports = server;
